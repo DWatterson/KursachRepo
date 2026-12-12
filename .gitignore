@@ -1,0 +1,8 @@
+.gradle/
+build/
+obfuscated/
+obfuscated-*/
+obfuscator.log
+.idea/
+.DS_Store
+/release/

@@ -1,0 +1,49 @@
+plugins {
+    id 'java'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.eclipse.jdt:org.eclipse.jdt.core:3.40.0'
+    implementation 'org.apache.logging.log4j:log4j-core:2.26.1'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.register('run', JavaExec) {
+    group = 'application'
+    description = 'Запускает обфускатор с указанными файлами Java.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'obfuscator.Main'
+}
+
+tasks.named('jar', Jar) {
+    archiveFileName = 'obfuscator.jar'
+    manifest {
+        attributes 'Main-Class': 'obfuscator.Main', 'Multi-Release': 'true'
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from {
+        configurations.runtimeClasspath.collect { zipTree(it) }
+    }
+    exclude 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA'
+    exclude 'module-info.class', 'META-INF/versions/**/module-info.class'
+}
+
+tasks.named('javadoc', Javadoc) {
+    options.memberLevel = JavadocMemberLevel.PRIVATE
+    options.encoding = 'UTF-8'
+    options.charSet = 'UTF-8'
+    options.docEncoding = 'UTF-8'
+    options.windowTitle = 'Обфускатор Java'
+}
